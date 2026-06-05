@@ -1,0 +1,73 @@
+apiVersion: apps/v1
+kind: Deployment
+
+metadata:
+  name: controller
+  namespace: version201
+  labels:
+    app: controller
+
+spec:
+  replicas: 1
+
+  selector:
+    matchLabels:
+      app: controller
+
+  template:
+    metadata:
+      labels:
+        app: controller
+
+    spec:
+      serviceAccountName: controller-sa
+
+      containers:
+      - name: controller
+
+        image: dockerhubalgo/controller-kube:20052026-7
+        imagePullPolicy: Always
+
+        ports:
+        - containerPort: 4000
+
+        env:
+        - name: KAFKA_BROKER
+          value: aksha-kafka-kafka-bootstrap.kafka:9092
+
+        - name: MONGODB_URI
+          value: mongodb://mongo:mongo@mongodb:27017/Aksha?authSource=admin&replicaSet=rs0
+
+        - name: AKSHA_PATH
+          value: /backend/Aksha
+
+        - name: TZ
+          value: Asia/Kolkata
+
+        volumeMounts:
+        - name: aksha-storage
+          mountPath: /backend/Aksha
+
+      volumes:
+      - name: aksha-storage
+        persistentVolumeClaim:
+          claimName: aksha-pvc
+
+---
+
+apiVersion: v1
+kind: Service
+
+metadata:
+  name: controller
+  namespace: version201
+
+spec:
+  type: ClusterIP
+
+  selector:
+    app: controller
+
+  ports:
+    - port: 4000
+      targetPort: 4000

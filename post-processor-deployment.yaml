@@ -1,0 +1,58 @@
+apiVersion: apps/v1
+kind: Deployment
+
+metadata:
+  name: post-processor
+  namespace: version201
+  labels:
+    app: post-processor
+
+spec:
+  replicas: 1
+
+  selector:
+    matchLabels:
+      app: post-processor
+
+  template:
+    metadata:
+      labels:
+        app: post-processor
+
+    spec:
+      nodeSelector:
+        kubernetes.io/hostname: worker-node
+
+      containers:
+      - name: post-processor
+
+        image: dockerhubalgo/post_processor:17052026-3
+        imagePullPolicy: Always
+
+        env:
+        - name: AKSHA_PATH
+          value: /backend/Aksha
+
+        - name: KAFKA_BOOTSTRAP_SERVERS
+          value: aksha-kafka-kafka-bootstrap.kafka:9092
+
+        - name: MONGODB_URI
+          value: mongodb://mongo:mongo@mongodb:27017/Aksha?authSource=admin&replicaSet=rs0
+
+        - name: TZ
+          value: Asia/Kolkata
+
+        - name: REDIS_HOST
+          value: redis
+
+        - name: REDIS_PORT_NUMBER
+          value: "6379"
+
+        volumeMounts:
+        - name: aksha-storage
+          mountPath: /backend/Aksha
+
+      volumes:
+      - name: aksha-storage
+        persistentVolumeClaim:
+          claimName: aksha-pvc

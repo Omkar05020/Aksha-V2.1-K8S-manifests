@@ -1,0 +1,56 @@
+apiVersion: apps/v1
+kind: Deployment
+
+metadata:
+  name: object-detection
+  namespace: version201
+  labels:
+    app: object-detection
+
+spec:
+  replicas: 1
+
+  selector:
+    matchLabels:
+      app: object-detection
+
+  template:
+    metadata:
+      labels:
+        app: object-detection
+
+    spec:
+      nodeSelector:
+        workload: gpu
+
+      containers:
+      - name: object-detection
+
+        image: dockerhubalgo/object_detection:16052026-1
+        imagePullPolicy: Always
+
+        env:
+        - name: AKSHA_PATH
+          value: /backend/Aksha
+
+        - name: KAFKA_BOOTSTRAP_SERVERS
+          value: aksha-kafka-kafka-bootstrap.kafka:9092
+
+        - name: MONGODB_URI
+          value: mongodb://mongo:mongo@mongodb:27017/Aksha?authSource=admin&replicaSet=rs0
+
+        - name: TZ
+          value: Asia/Kolkata
+
+        resources:
+          limits:
+            nvidia.com/gpu: 1
+
+        volumeMounts:
+        - name: aksha-storage
+          mountPath: /backend/Aksha
+
+      volumes:
+      - name: aksha-storage
+        persistentVolumeClaim:
+          claimName: aksha-pvc

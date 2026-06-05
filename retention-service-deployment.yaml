@@ -1,0 +1,43 @@
+apiVersion: apps/v1
+kind: Deployment
+
+metadata:
+  name: retention-service
+  namespace: version201
+
+spec:
+  replicas: 1
+
+  selector:
+    matchLabels:
+      app: retention-service
+
+  template:
+    metadata:
+      labels:
+        app: retention-service
+
+    spec:
+      containers:
+      - name: retention-service
+
+        image: dockerhubalgo/retention_service:16052026-1
+
+        env:
+        - name: AKSHA_PATH
+          value: /backend/Aksha
+
+        - name: MONGODB_URI
+          value: mongodb://mongo:mongo@mongodb:27017/Aksha?authSource=admin&replicaSet=rs0
+        
+        - name: TZ
+          value: Asia/Kolkata 
+
+        volumeMounts:
+        - name: aksha-storage
+          mountPath: /backend/Aksha
+
+      volumes:
+      - name: aksha-storage
+        persistentVolumeClaim:
+          claimName: aksha-pvc

@@ -1,0 +1,52 @@
+apiVersion: apps/v1
+kind: Deployment
+
+metadata:
+  name: notification-service
+  namespace: version201
+
+spec:
+  replicas: 1
+
+  selector:
+    matchLabels:
+      app: notification-service
+
+  template:
+    metadata:
+      labels:
+        app: notification-service
+
+    spec:
+      containers:
+      - name: notification-service
+
+        image: dockerhubalgo/notification:16052026-1
+
+        env:
+        - name: AKSHA_PATH
+          value: /backend/Aksha
+
+        - name: MONGODB_URI
+          value: mongodb://mongo:mongo@mongodb:27017/Aksha?authSource=admin&replicaSet=rs0
+
+        - name: KAFKA_BOOTSTRAP_SERVERS
+          value: aksha-kafka-kafka-bootstrap.kafka:9092
+
+        - name: REDIS_HOST
+          value: redis
+
+        - name: REDIS_PORT_NUMBER
+          value: "6379"
+
+        - name: TZ
+          value: Asia/Kolkata
+
+        volumeMounts:
+        - name: aksha-storage
+          mountPath: /backend/Aksha
+
+      volumes:
+      - name: aksha-storage
+        persistentVolumeClaim:
+          claimName: aksha-pvc

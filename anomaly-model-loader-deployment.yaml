@@ -1,0 +1,52 @@
+apiVersion: apps/v1
+kind: Deployment
+
+metadata:
+  name: anomaly-model-loader
+  namespace: version201
+  labels:
+    app: anomaly-model-loader
+
+spec:
+  replicas: 1
+
+  selector:
+    matchLabels:
+      app: anomaly-model-loader
+
+  template:
+    metadata:
+      labels:
+        app: anomaly-model-loader
+
+    spec:
+      nodeSelector:
+        kubernetes.io/hostname: worker-node
+
+      containers:
+      - name: anomaly-model-loader
+
+        image: dockerhubalgo/anamoly_model_loader:16052026-1
+        imagePullPolicy: Always
+
+        env:
+        - name: AKSHA_PATH
+          value: /backend/Aksha
+
+        - name: MONGODB_URI
+          value: mongodb://mongo:mongo@mongodb:27017/Aksha?authSource=admin&replicaSet=rs0
+
+        - name: KAFKA_BOOTSTRAP_SERVERS
+          value: aksha-kafka-kafka-bootstrap.kafka:9092
+
+        - name: TZ
+          value: Asia/Kolkata
+
+        volumeMounts:
+        - name: aksha-storage
+          mountPath: /backend/Aksha
+
+      volumes:
+      - name: aksha-storage
+        persistentVolumeClaim:
+          claimName: aksha-pvc

@@ -1,0 +1,61 @@
+apiVersion: apps/v1
+kind: Deployment
+
+metadata:
+  name: alert-identification
+  namespace: version201
+  labels:
+    app: alert-identification
+
+spec:
+  replicas: 1
+
+  selector:
+    matchLabels:
+      app: alert-identification
+
+  template:
+    metadata:
+      labels:
+        app: alert-identification
+
+    spec:
+      nodeSelector:
+        kubernetes.io/hostname: worker-node
+
+      containers:
+      - name: alert-identification
+
+        image: dockerhubalgo/alert_identification:20052026
+        imagePullPolicy: Always
+
+        env:
+        - name: AKSHA_PATH
+          value: /backend/Aksha
+
+        - name: KAFKA_BOOTSTRAP_SERVERS
+          value: aksha-kafka-kafka-bootstrap.kafka:9092
+
+        - name: MONGODB_URI
+          value: mongodb://mongo:mongo@mongodb:27017/Aksha?authSource=admin&replicaSet=rs0
+
+        - name: REDIS_HOST
+          value: redis
+
+        - name: REDIS_PORT_NUMBER
+          value: "6379"
+
+        - name: TZ
+          value: Asia/Kolkata
+
+        - name: CROWD_THRESHOLD
+          value: "6"
+
+        volumeMounts:
+        - name: aksha-storage
+          mountPath: /backend/Aksha
+
+      volumes:
+      - name: aksha-storage
+        persistentVolumeClaim:
+          claimName: aksha-pvc

@@ -1,0 +1,68 @@
+apiVersion: apps/v1
+kind: Deployment
+
+metadata:
+  name: node-backend
+  namespace: version201
+  labels:
+    app: node-backend
+
+spec:
+  replicas: 1
+
+  selector:
+    matchLabels:
+      app: node-backend
+
+  template:
+    metadata:
+      labels:
+        app: node-backend
+
+    spec:
+      containers:
+      - name: node-backend
+
+        image: dockerhubalgo/aksha_refactor_backend:19052026-2
+
+        ports:
+        - containerPort: 5000
+
+        env:
+        - name: AKSHA_PATH
+          value: /backend/Aksha
+
+        - name: MONGODB_URI
+          value: mongodb://mongo:mongo@mongodb:27017/Aksha?authSource=admin&replicaSet=rs0
+
+        - name: TZ
+          value: Asia/Kolkata
+
+        volumeMounts:
+        - name: aksha-storage
+          mountPath: /backend/Aksha
+
+      volumes:
+      - name: aksha-storage
+        persistentVolumeClaim:
+          claimName: aksha-pvc
+
+---
+
+apiVersion: v1
+kind: Service
+
+metadata:
+  name: node-backend
+  namespace: version201
+
+spec:
+  type: NodePort
+
+  selector:
+    app: node-backend
+
+  ports:
+    - port: 5000
+      targetPort: 5000
+      nodePort: 30008
